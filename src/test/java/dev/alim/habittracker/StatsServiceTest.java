@@ -3,8 +3,10 @@ package dev.alim.habittracker;
 import dev.alim.habittracker.dto.RecordDto.RecordRequestDto;
 import dev.alim.habittracker.entity.Habit;
 import dev.alim.habittracker.entity.Record;
+import dev.alim.habittracker.entity.UserEntity;
 import dev.alim.habittracker.repository.HabitRepository;
 import dev.alim.habittracker.repository.RecordRepository;
+import dev.alim.habittracker.repository.UserRepository;
 import dev.alim.habittracker.service.RecordService;
 import dev.alim.habittracker.service.StatsService;
 import org.junit.jupiter.api.Test;
@@ -35,17 +37,26 @@ public class StatsServiceTest {
     @Autowired
     private RecordService recordService;
 
+    @Autowired
+    private UserRepository userRepository;
+
 
     @Test
     void checkCorrectStreakConsecutiveDaysTest(){
 
         LocalDate today = LocalDate.now();
 
+        UserEntity john = userRepository.save(
+                new UserEntity("john", "john@test.com", "hash")
+        );
+        long johnId = john.getId();
+
         Habit habit = new Habit(
                 null,
                 "learn java",
                 "every day",
-                2
+                2,
+                john
         );
 
         habit = habitRepository.saveAndFlush(habit);
@@ -57,7 +68,7 @@ public class StatsServiceTest {
                 )
         );
 
-        long actual = statsService.calculateCurrentStreak(habit.getId());
+        long actual = statsService.calculateCurrentStreak(habit.getId(), johnId);
 
         assertEquals(3, actual);
     }
@@ -65,14 +76,19 @@ public class StatsServiceTest {
     @Test
     void checkInterruptStreakTest(){
 
-
         LocalDate today = LocalDate.now();
+
+        UserEntity john = userRepository.save(
+                new UserEntity("john", "john@test.com", "hash")
+        );
+        long johnId = john.getId();
 
         Habit habit = new Habit(
                 null,
                 "learn java",
                 "every day",
-                2
+                2,
+                john
         );
 
         habit = habitRepository.saveAndFlush(habit);
@@ -84,7 +100,7 @@ public class StatsServiceTest {
                 )
         );
 
-        long actual = statsService.calculateCurrentStreak(habit.getId());
+        long actual = statsService.calculateCurrentStreak(habit.getId(), johnId);
 
         assertEquals(1, actual);
     }
@@ -94,11 +110,17 @@ public class StatsServiceTest {
 
         LocalDate today = LocalDate.now();
 
+        UserEntity john = userRepository.save(
+                new UserEntity("john", "john@test.com", "hash")
+        );
+        long johnId = john.getId();
+
             Habit habit = new Habit(
                     null,
                     "learn boot",
                     "at least 4 hours",
-                    4
+                    4,
+                    john
             );
 
         habit = habitRepository.saveAndFlush(habit);
@@ -111,7 +133,8 @@ public class StatsServiceTest {
         );
 
         recordService.createRecord(
-                new RecordRequestDto(habit.getId(),today.minusDays(2))
+                new RecordRequestDto(habit.getId(),today.minusDays(2)),
+                johnId
         );
 
         Habit updatedHabit = habitRepository
@@ -125,11 +148,17 @@ public class StatsServiceTest {
 
         LocalDate today = LocalDate.now();
 
+        UserEntity john = userRepository.save(
+                new UserEntity("john", "john@test.com", "hash")
+        );
+        long johnId = john.getId();
+
         Habit habit = new Habit(
                 null,
                 "learn boot",
                 "at least 4 hours",
-                4
+                4,
+                john
         );
 
         habit.setCreatedAt(today.minusDays(6));
@@ -146,12 +175,11 @@ public class StatsServiceTest {
         );
 
 
-        double completionRate = statsService.calculateCompletionRate(habit.getId());
+        double completionRate = statsService.calculateCompletionRate(habit.getId(), johnId);
 
         assertEquals(71.4, completionRate, 0.001);
 
     }
-
 
 
 }

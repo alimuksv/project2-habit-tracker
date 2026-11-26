@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-habit-user-nut-null
+      author: alim
+      changes:
+        - addNotNullConstraint:
+            tableName: habits
+            columnName: user_id
+            columnDataType: BIGINT

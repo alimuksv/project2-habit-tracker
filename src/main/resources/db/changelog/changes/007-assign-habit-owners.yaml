@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-assign-habit-owners
+      author: alim
+      changes:
+        - sql:
+            sql:
+              UPDATE habits
+              SET user_id = (SELECT id FROM users)
+              WHERE user_id IS NULL
+                AND (SELECT COUNT(*) FROM users) = 1;

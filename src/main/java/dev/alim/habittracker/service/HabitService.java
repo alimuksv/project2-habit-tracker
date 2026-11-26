@@ -3,11 +3,15 @@ package dev.alim.habittracker.service;
 import dev.alim.habittracker.dto.HabitDto.HabitRequestDto;
 import dev.alim.habittracker.dto.HabitDto.HabitResponseDto;
 import dev.alim.habittracker.entity.Habit;
+import dev.alim.habittracker.entity.UserEntity;
 import dev.alim.habittracker.exception.HabitNotFoundException;
 
 import dev.alim.habittracker.repository.HabitRepository;
+import dev.alim.habittracker.repository.UserRepository;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,29 +24,29 @@ public class HabitService{
 
 
     private final HabitRepository repository;
+    private final UserRepository userRepository;
 
-    public HabitService(HabitRepository repository) {
+    public HabitService(HabitRepository repository, UserRepository userRepository) {
         this.repository = repository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
-    public HabitResponseDto getHabitById(Long id) {
-        log.info("Called getHabitById: id {}", id );
-//        if(!habitMap.containsKey(id)){
-//            throw new HabitNotFoundException("Habit not found by id = " + id);
-//        }
-        Habit habitEntity = repository.findById(id)
-                .orElseThrow(() -> new HabitNotFoundException("Habit not found by id = " + id));
+    public HabitResponseDto getHabitById(Long habitId, Long userId) {
+        log.info("Called getHabitById: id {}", habitId );
 
-        log.info("Successfully getHabitById: id = {}", id);
+        Habit habitEntity = repository.findByIdAndUser_Id(habitId, userId)
+                .orElseThrow(() -> new HabitNotFoundException("Habit not found by id = " + habitId));
+
+        log.info("Successfully getHabitById: id = {}", habitId);
         return habitToResponseDto(habitEntity);
     }
 
     @Transactional(readOnly = true)
-    public List<HabitResponseDto> findAllHabits(){
+    public List<HabitResponseDto> findAllHabits(Long userId){
         log.info("Called findAllHabits");
 
-    List<HabitResponseDto> habits = repository.findAll()
+    List<HabitResponseDto> habits = repository.findAllByUser_Id(userId)
             .stream()
             .map(habit -> habitToResponseDto(habit))
             .toList();
@@ -57,15 +61,22 @@ public class HabitService{
     }
 
     @Transactional
-    public HabitResponseDto createHabit(HabitRequestDto habitToCreate){
+    public HabitResponseDto createHabit(
+            HabitRequestDto habitToCreate,
+            Long userId
+    ){
 
         log.info("Called createHabit");
+
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new HabitNotFoundException("User not found by id: " + userId));
 
         var newHabit = new Habit(
                 null,                   //idCounter.incrementAndGet() важно запомнить
                 habitToCreate.name(),
                 habitToCreate.description(),
-                habitToCreate.target()
+                habitToCreate.target(),
+                user
         );
 
         var savedEntity = repository.save(newHabit);
@@ -78,42 +89,44 @@ public class HabitService{
     @Transactional
     public HabitResponseDto updateHabitById(
             Long id,
+            Long userId,
             HabitRequestDto habitToUpdate
     ){
         log.info("Called updateHabitById: id = {}", id);
 
-//        if (!repository.existsById(id)){
-//            throw new HabitNotFoundException("Habit not found by id = " + id);
-//        } теперь не нужен, т.к. .findBiId() возвращает тип Optional<>
 
         //Сохранил старый habit чтоб обращаться за информацией
-        var habit = repository.findById(id)
+        var habit = repository.findByIdAndUser_Id(id, userId)
                 .orElseThrow(() -> new HabitNotFoundException("Habit not found by id = " + id));
 
-        var habitToSave = new Habit(
-                habit.getId(),
-                habitToUpdate.name(),
-                habitToUpdate.description(),
-                habitToUpdate.target()
-        );
+        habit.setName(habitToUpdate.name());
+        habit.setDescription(habitToUpdate.description());
+        habit.setTarget(habitToUpdate.target());
 
-        var updatedHabit = repository.save(habitToSave); //почему не habitToSave просто соханить, т.к. метод .save()
+
+        ///благодаря Dirty Checking от Hibernate не нужно сохранять и возвращать обновленную сущность
+        ///можно просто изменять нашу(и так и надо делать), но работает только внутри @Transactional
+        ///потому что Hibernate сверяется с БД и если что, применит изменения
+
+        //var updatedHabit = repository.save(habitToSave); //почему не habitToSave просто соханить, т.к. метод .save()
                                                          //обнавленную сущность возвращает
 
         log.info("Successfully deleteHabitById: id = {}, updated habit = {}", id, habitToUpdate);
 
-        return habitToResponseDto(updatedHabit);
+        return habitToResponseDto(habit);
     }
 
     @Transactional
-    public void deleteHabitById(Long id){
-        log.info("Called deleteHabitById: id = {}", id);
+    public void deleteHabitById(Long habitId, Long userId){
+        log.info("Called deleteHabitById: habitId = {}", habitId);
 
-        if (!repository.existsById(id)){
-            throw new HabitNotFoundException("Habit not found by id = " + id);
-        }
-        log.info("Successfully deleteHabitById: id = {}", id);
-        repository.deleteById(id);
+        ///Проверка на юзера и привычку
+        var habit = repository.findByIdAndUser_Id(habitId, userId)
+                        .orElseThrow(() ->
+                                new HabitNotFoundException("Habit not found"));
+
+        log.info("Successfully deleteHabitById: habitId = {}", habitId);
+        repository.delete(habit);
 
     }
 
@@ -125,7 +138,8 @@ public class HabitService{
                 habit.getName(),
                 habit.getDescription(),
                 habit.getTarget(),
-                habit.getCreatedAt()
+                habit.getCreatedAt(),
+                habit.getUser().getUsername()
         );
     }
 }

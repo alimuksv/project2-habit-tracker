@@ -19,6 +19,23 @@ target/
 *.iml
 *.ipr
 
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local application configuration
+application-local.yaml
+application-local.yml
+application-secrets.yaml
+application-secrets.yml
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.jks
+
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/

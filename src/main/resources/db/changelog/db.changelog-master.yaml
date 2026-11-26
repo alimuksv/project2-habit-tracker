@@ -7,3 +7,14 @@ databaseChangeLog:
       file: db/changelog/changes/003-change-all-date-type.yaml    #поменял тип с LocalDateTime на LocalDate
   - include:
       file: db/changelog/changes/004-add-best-streak-to-habits.yaml   #добавил best_streak в habits
+  - include:
+      file: db/changelog/changes/005-create-users-table.yaml    #Создал таблицу users, но пока без внешнего ключа в habits
+  - include:
+      file: changes/006-add-user-id-to-habits.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/007-assign-habit-owners.yaml      #присвоение владельца привычкам
+      relativeToChangelogFile: true
+  - include:
+      file: changes/008-habit-user-not-null.yaml
+      relativeToChangelogFile: true

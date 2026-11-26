@@ -4,6 +4,7 @@ package dev.alim.habittracker.service;
 import dev.alim.habittracker.dto.StatsDto.*;
 import dev.alim.habittracker.entity.Habit;
 import dev.alim.habittracker.entity.Record;
+import dev.alim.habittracker.exception.HabitNotFoundException;
 import dev.alim.habittracker.repository.HabitRepository;
 import dev.alim.habittracker.repository.RecordRepository;
 import org.slf4j.Logger;
@@ -30,29 +31,34 @@ public class StatsService {
     }
 
     @Transactional(readOnly = true)
-    public HabitStatsResponseDto getHabitStatsById(Long habitId){
+    public HabitStatsResponseDto getHabitStatsById(Long habitId, Long userId){
+
         log.info("Called getHabitStatusById: id = {}", habitId);
 
-        var currentStreak = calculateCurrentStreak(habitId);
+        Habit habit = habitRepository.findByIdAndUser_Id(habitId, userId)
+                .orElseThrow(() -> new HabitNotFoundException("Habit not found"));
+
+        var currentStreak = calculateCurrentStreak(habitId, userId);
+        var bestStreak = habit.getBestStreak();
 
         var habitStatsToResponse = new HabitStatsResponseDto(
                 currentStreak,
-                habitRepository.findById(habitId).get().getBestStreak(),
-                calculateCompletionRate(habitId),
-                recordRepository.findByHabit_Id(habitId).size()
+                bestStreak,
+                calculateCompletionRate(habitId, userId),
+                recordRepository.findByHabit_IdAndHabit_User_Id(habitId, userId).size()
         );
         log.info("Successfully got habits stats by id = {}", habitId);
         return habitStatsToResponse;
     }
 
     @Transactional(readOnly = true)
-    public DailyStatsResponseDto getDailyStats(){
+    public DailyStatsResponseDto getDailyStats(Long userId){
         log.info("Called getDailyStats in StatsService");
 
         LocalDate today = LocalDate.now();
 
-        List<Habit> habits = habitRepository.findAll();
-        List<Record> todayHabits = recordRepository.findAllByDate(today);
+        List<Habit> habits = habitRepository.findAllByUser_Id(userId);
+        List<Record> todayHabits = recordRepository.findAllByDateAndHabit_User_Id(today, userId);
 
         //Set чтобы быстро и без повторов сложить все записи по id
         Set<Long> completedHabitsId = todayHabits.stream()
@@ -78,13 +84,14 @@ public class StatsService {
     }
 
     @Transactional(readOnly = true)
-    public WeekStatsResponseDto getWeeklyStats(){
+    public WeekStatsResponseDto getWeeklyStats(Long userId){
         log.info("Called getWeeklyStats in StatsService");
 
         LocalDate endDate = LocalDate.now();
         LocalDate startDate = endDate.minusDays(6);
 
-        var weekRecords = recordRepository.findAllRecordsByPeriod(startDate, endDate);
+        var weekRecords = recordRepository
+                .findAllRecordsByPeriodAndUser_Id(startDate, endDate, userId);
 
         Map<LocalDate, Long> completedByDate = weekRecords.stream()
                 .collect(Collectors.groupingBy(
@@ -92,7 +99,7 @@ public class StatsService {
                         Collectors.counting()
                 ));
 
-        List<Habit> allHabits = habitRepository.findAll();
+        List<Habit> allHabits = habitRepository.findAllByUser_Id(userId);
 
         List<WeekHabitDto> weeklyList = new ArrayList<>();
 
@@ -121,14 +128,22 @@ public class StatsService {
     }
 
 
-    public double calculateCompletionRate(Long habitId){
+    public double calculateCompletionRate(Long habitId, Long userId){
 
-        double amountOfCompletions = recordRepository.findByHabit_Id(habitId).size();
-        LocalDate dayOfMakeHabit = habitRepository.findById(habitId).get().getCreatedAt();
+        List<Record> records =
+                recordRepository.findByHabit_IdAndHabit_User_Id(habitId, userId);
 
-        if (recordRepository.findByHabit_Id(habitId).isEmpty()){
+        ///лучше предеживаться одного подхода, чтоб ошибку наверх пробрасывало
+        Habit habit = habitRepository.findByIdAndUser_Id(habitId, userId)
+                .orElseThrow(() -> new HabitNotFoundException("Habit not found"));
+
+        LocalDate dayOfMakeHabit = habit.getCreatedAt();
+
+        if (records.isEmpty()){
             return 0;
         }
+
+        double amountOfCompletions = records.size();
 
         double amountOfHabitDays = ChronoUnit.DAYS.between(
                 dayOfMakeHabit
@@ -141,10 +156,10 @@ public class StatsService {
 
     }
 
-    public int calculateCurrentStreak(Long habitId){
+    public int calculateCurrentStreak(Long habitId, Long userId){
 
         List<dev.alim.habittracker.entity.Record> records = new ArrayList<>(
-                recordRepository.findByHabit_IdOrderByDateDesc(habitId));
+                recordRepository.findByHabit_IdAndHabit_User_IdOrderByDateDesc(habitId, userId));
 
 //        records.sort(
 //                Comparator.comparing(dev.alim.habittracker.entity.Record::getDate).reversed()
@@ -185,10 +200,10 @@ public class StatsService {
         return streak;
     }
 
-    public int calculateBestStreak(Long habitId) {
+    public int calculateBestStreak(Long habitId, Long userId) {
 
         List<Record> records = new ArrayList<>(
-                recordRepository.findByHabit_IdOrderByDateDesc(habitId)
+                recordRepository.findByHabit_IdAndHabit_User_IdOrderByDateDesc(habitId, userId)
         );
 
         int currentRun = 1;

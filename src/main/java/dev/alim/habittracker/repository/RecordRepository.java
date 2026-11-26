@@ -7,29 +7,38 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface RecordRepository extends JpaRepository<Record,Long> {
 
-    List<Record> findByHabit_Id(Long habitId);
+    Optional<Record> findByIdAndHabit_User_Id(Long id, Long userId);
+
+    List<Record> findByHabit_IdAndHabit_User_Id(Long habitId, Long userId);
+
+    List<Record> findAllByHabit_User_Id(Long userId);
 
     boolean existsByHabit_IdAndDate(Long habitId, LocalDate date);
 
-    List<Record> findAllByDate(LocalDate date);
+    ///проверка, которая исключает ID обновляемой записи
+    boolean existsByHabit_IdAndDateAndIdNot(Long habitId, LocalDate date, Long recordId);
+
+    List<Record> findAllByDateAndHabit_User_Id(LocalDate date, Long userId);
 
     @Query("""
         SELECT r
-            FROM Record r
-            WHERE r.date BETWEEN :startDate 
-            AND :endDate
-            ORDER BY r.date ASC
+        FROM Record r
+        WHERE r.date BETWEEN :startDate AND :endDate
+        AND r.habit.user.id = :userId
+        ORDER BY r.date ASC
     """)
-    List<Record> findAllRecordsByPeriod(
+    List<Record> findAllRecordsByPeriodAndUser_Id(
             @Param("startDate") LocalDate startDate,
-            @Param("endDate") LocalDate endDate
+            @Param("endDate") LocalDate endDate,
+            @Param("userId") Long userId
     );
 
 
-    List<Record> findByHabit_IdOrderByDateDesc(Long habitId);   //В аннотации r.habit , а не r.habit_id т.к.
+    List<Record> findByHabit_IdAndHabit_User_IdOrderByDateDesc(Long habitId, Long userId);   //В аннотации r.habit , а не r.habit_id т.к.
                                                                 // DataJpa работает с сущностями java, а не БД
 
 }

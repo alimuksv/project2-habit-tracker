@@ -6,6 +6,7 @@ import dev.alim.habittracker.dto.RecordDto.RecordResponseDto;
 import dev.alim.habittracker.entity.Habit;
 import dev.alim.habittracker.entity.Record;
 import dev.alim.habittracker.exception.HabitNotFoundException;
+import dev.alim.habittracker.exception.RecordNotFoundException;
 import dev.alim.habittracker.repository.HabitRepository;
 import dev.alim.habittracker.repository.RecordRepository;
 import org.slf4j.Logger;
@@ -32,35 +33,41 @@ public class RecordService {
     }
 
     @Transactional(readOnly = true)
-    public List<RecordResponseDto> findRecordsByHabitId(Long id){
+    public List<RecordResponseDto> findRecordsByHabitId(
+            Long id, Long userId
+    ){
         log.info("Called findRecordById: id = {}", id);
 
-//        без проверки или неправильно работает метод репозитория
-//        if(!recordRepository.existsById(id)){
-//            throw new HabitNotFoundException("Record not found by id = " + id);
-//        }
 
-        List<RecordResponseDto> recordEntity = recordRepository.findByHabit_Id(id)
+        if(!habitRepository.existsByIdAndUser_Id(id, userId)){
+            throw new HabitNotFoundException("Habit not exists by id = " + id);
+        }
+
+        List<RecordResponseDto> recordEntity = recordRepository.findByHabit_IdAndHabit_User_Id(id, userId)
                         .stream().map(record -> recordToRecordResponseDto(record)).toList();
 
         log.info("Successfully called findRecordById: id = {} ", id);
         return recordEntity;
     }
     @Transactional(readOnly = true)
-    public List<RecordResponseDto> findAllRecords(){
+    public List<RecordResponseDto> findAllRecords(Long userId){
         log.info("Called findAllRecords");
 
-        List<RecordResponseDto> records = recordRepository.findAll().
-                stream().map(record -> recordToRecordResponseDto(record) ).toList();
+        List<RecordResponseDto> records = recordRepository.findAllByHabit_User_Id(userId)
+                .stream().map(record -> recordToRecordResponseDto(record)).toList();
+
+//        List<RecordResponseDto> records = recordRepository.findAll().
+//                stream().map(record -> recordToRecordResponseDto(record) ).toList();
 
         return records;
     }
 
     @Transactional
-    public RecordResponseDto createRecord(RecordRequestDto record){
+    public RecordResponseDto createRecord(
+            RecordRequestDto record, Long userId){
         log.info("Called createRecord");
 
-        Habit habit = habitRepository.findById(record.habitId())
+        Habit habit = habitRepository.findByIdAndUser_Id(record.habitId(), userId)
                 .orElseThrow(() -> new HabitNotFoundException("Habit not found by habitId = " + record.habitId() ));
 
         boolean alreadyRecorded = recordRepository.existsByHabit_IdAndDate(
@@ -82,14 +89,15 @@ public class RecordService {
         var savedRecord = recordRepository.save(recordToCreate);
 
         //Проверка валидности лучшей серии при добавлении Record
-        int bestStreak = statsService.calculateBestStreak(habit.getId());
+        int bestStreak = statsService.calculateBestStreak(habit.getId(), userId);
 
         if(bestStreak > habit.getBestStreak()) {
 
             log.info("Set new bestStreak by habitId = {}", habit.getId());
             habit.setBestStreak(bestStreak);
 
-            habitRepository.save(habit);
+            ///Hibernate гарантирует изменения в БД
+            habit.setBestStreak(bestStreak);
 
         }
 
@@ -100,37 +108,38 @@ public class RecordService {
     }
 
     @Transactional
-    public RecordResponseDto updateRecord(Long id, RecordRequestDto recordToUpdate){
+    public RecordResponseDto updateRecord(Long id, RecordRequestDto recordToUpdate, Long userId){
+
         log.info("Called updateRecord: id = {} ", id);
 
-        var oldRecord = recordRepository.findById(id)
-                .orElseThrow(() -> new HabitNotFoundException("Habit not found by id = " + id));
+        var record = recordRepository.findByIdAndHabit_User_Id(id, userId)
+                .orElseThrow(() -> new RecordNotFoundException("Record not found by id = " + id));
 
-        Habit habit = habitRepository.findById(recordToUpdate.habitId())
-                .orElseThrow(() -> new HabitNotFoundException("Habit not found" ));
+        if (recordRepository.existsByHabit_IdAndDateAndIdNot(
+                record.getHabit().getId(), recordToUpdate.date(), id)){
+            throw new IllegalStateException("Record already exists");
+        }
 
-        var updatedRecord = new Record(
-                oldRecord.getId(),
-                habit,
-                recordToUpdate.date()
-        );
+        ///record.setHabit(habit); смотря по ТЗ, можно ли разрешать изменение в записи
+        record.setDate(recordToUpdate.date());
 
-        var savedRecord = recordRepository.save(updatedRecord);
+        ///Опять dirtyChecking, не нужно самому сохранять, т.к. транзакция и гарантии Hibernate
+
         log.info("Successfully update record: id = {}", id);
 
-        return recordToRecordResponseDto(savedRecord);
+        return recordToRecordResponseDto(record);
     }
 
     @Transactional
-    public void deleteRecord(Long id){
+    public void deleteRecord(Long id, Long userId){
         log.info("Called deleteRecord: id = {}", id);
 
-        if (!recordRepository.existsById(id)){
-            throw new HabitNotFoundException("Cant delete record by id = " + id);
-        }
+        ///почему подход без if, чтоб сразу удалеть именно рассматриваемую сущность
+        var recordToDelete = recordRepository.findByIdAndHabit_User_Id(id, userId)
+                        .orElseThrow(() -> new RecordNotFoundException("Record not found"));
         log.info("Successfully delete record by id = " + id);
 
-        recordRepository.deleteById(id);
+        recordRepository.delete(recordToDelete);
     }
 
 

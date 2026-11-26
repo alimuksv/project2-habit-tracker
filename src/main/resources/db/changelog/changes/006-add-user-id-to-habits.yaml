@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-add-user-id-to-habits
+      author: alim
+
+      changes:
+        - addColumn:
+            tableName: habits
+            columns:
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: true
+
+        - addForeignKeyConstraint:
+            baseTableName: habits
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_habits_user
+
+        - createIndex:
+            tableName: habits
+            indexName: idx_habits_user_id
+            columns:
+              - column:
+                  name: user_id

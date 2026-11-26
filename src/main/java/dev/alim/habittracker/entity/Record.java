@@ -46,4 +46,12 @@ public class Record {
     public LocalDate getDate() {
         return date;
     }
+
+//    public void setHabit(Habit habit) {
+//        this.habit = habit;               смотря по ТЗ
+//    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
 }

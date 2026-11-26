@@ -4,8 +4,10 @@ package dev.alim.habittracker;
 import dev.alim.habittracker.dto.HabitDto.HabitRequestDto;
 import dev.alim.habittracker.dto.HabitDto.HabitResponseDto;
 import dev.alim.habittracker.entity.Habit;
+import dev.alim.habittracker.entity.UserEntity;
 import dev.alim.habittracker.exception.HabitNotFoundException;
 import dev.alim.habittracker.repository.HabitRepository;
+import dev.alim.habittracker.repository.UserRepository;
 import dev.alim.habittracker.service.HabitService;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
@@ -26,15 +28,25 @@ public class HabitServiceTest {
     @Autowired
     private HabitRepository habitRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @Test
     void createHabitTest(){
+
     //Arrange - Подготовить
+
+        UserEntity john = userRepository.save(
+                new UserEntity("john", "john@test.com", "hash")
+        );
+        long johnId = john.getId();
+
         HabitRequestDto request =
                 new HabitRequestDto("Learn java",
                                 "every day",
                                     3);
     //Act - Выполнить
-        HabitResponseDto createdHabit = habitService.createHabit(request);
+        HabitResponseDto createdHabit = habitService.createHabit(request, johnId);
 
     //Assert - Проверка результата
         assertNotNull(createdHabit.id());
@@ -45,16 +57,22 @@ public class HabitServiceTest {
     @Test
     void getHabitByIdTest(){
 
+        UserEntity john = userRepository.save(
+                new UserEntity("john", "john@test.com", "hash")
+        );
+        long johnId = john.getId();
+
         Habit habit = new Habit(
                 null,
                 "Learn java",
                 "every day",
-                3
+                3,
+                john
         );
 
         Habit savedHabit = habitRepository.save(habit);
 
-        HabitResponseDto foundedHabit = habitService.getHabitById(savedHabit.getId());
+        HabitResponseDto foundedHabit = habitService.getHabitById(savedHabit.getId(), johnId);
 
         assertNotNull(foundedHabit);
         assertEquals(savedHabit.getId(), foundedHabit.id());
@@ -64,7 +82,13 @@ public class HabitServiceTest {
 
     @Test
     void habitNotFoundByIdTest(){
+
+        UserEntity john = userRepository.save(
+                new UserEntity("john", "john@test.com", "hash")
+        );
+        long johnId = john.getId();
+
         assertThrows(HabitNotFoundException.class,
-                () -> habitService.getHabitById(999L));
+                () -> habitService.getHabitById(999L, johnId));
     }
 }
