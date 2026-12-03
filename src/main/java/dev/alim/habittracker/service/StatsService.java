@@ -3,7 +3,7 @@ package dev.alim.habittracker.service;
 
 import dev.alim.habittracker.dto.StatsDto.*;
 import dev.alim.habittracker.entity.Habit;
-import dev.alim.habittracker.entity.Record;
+import dev.alim.habittracker.entity.RecordEntity;
 import dev.alim.habittracker.exception.HabitNotFoundException;
 import dev.alim.habittracker.repository.HabitRepository;
 import dev.alim.habittracker.repository.RecordRepository;
@@ -58,7 +58,7 @@ public class StatsService {
         LocalDate today = LocalDate.now();
 
         List<Habit> habits = habitRepository.findAllByUser_Id(userId);
-        List<Record> todayHabits = recordRepository.findAllByDateAndHabit_User_Id(today, userId);
+        List<RecordEntity> todayHabits = recordRepository.findAllByDateAndHabit_User_Id(today, userId);
 
         //Set чтобы быстро и без повторов сложить все записи по id
         Set<Long> completedHabitsId = todayHabits.stream()
@@ -95,7 +95,7 @@ public class StatsService {
 
         Map<LocalDate, Long> completedByDate = weekRecords.stream()
                 .collect(Collectors.groupingBy(
-                        Record::getDate,
+                        RecordEntity::getDate,
                         Collectors.counting()
                 ));
 
@@ -130,7 +130,7 @@ public class StatsService {
 
     public double calculateCompletionRate(Long habitId, Long userId){
 
-        List<Record> records =
+        List<RecordEntity> records =
                 recordRepository.findByHabit_IdAndHabit_User_Id(habitId, userId);
 
         ///лучше предеживаться одного подхода, чтоб ошибку наверх пробрасывало
@@ -158,7 +158,7 @@ public class StatsService {
 
     public int calculateCurrentStreak(Long habitId, Long userId){
 
-        List<dev.alim.habittracker.entity.Record> records = new ArrayList<>(
+        List<RecordEntity> records = new ArrayList<>(
                 recordRepository.findByHabit_IdAndHabit_User_IdOrderByDateDesc(habitId, userId));
 
 //        records.sort(
@@ -180,12 +180,12 @@ public class StatsService {
 
             log.info("Record dates: {}",
                     records.stream()
-                            .map(Record::getDate)
+                            .map(RecordEntity::getDate)
                             .toList());
 
 
             LocalDate expectedDate = records.getFirst().getDate();
-            for (Record record : records) {
+            for (RecordEntity record : records) {
                 LocalDate actualDate = record.getDate();
                 if (expectedDate.equals(actualDate)) {
                     streak++;
@@ -202,7 +202,7 @@ public class StatsService {
 
     public int calculateBestStreak(Long habitId, Long userId) {
 
-        List<Record> records = new ArrayList<>(
+        List<RecordEntity> records = new ArrayList<>(
                 recordRepository.findByHabit_IdAndHabit_User_IdOrderByDateDesc(habitId, userId)
         );
 

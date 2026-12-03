@@ -5,6 +5,10 @@ import dev.alim.habittracker.dto.RecordDto.RecordRequestDto;
 import dev.alim.habittracker.dto.RecordDto.RecordResponseDto;
 import dev.alim.habittracker.security.AppUserDetails;
 import dev.alim.habittracker.service.RecordService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +19,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+
+@Tag(
+        name = "Records",
+        description = "Records management API"
+)
 @RestController
 @RequestMapping("/api/records")
 public class RecordController {
@@ -26,6 +35,21 @@ public class RecordController {
         this.recordService = recordService;
     }
 
+
+    @Operation(
+            summary = "Get all records",
+            description = "Returns all records of completed habits"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Records successfully retrieved"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "User is not authenticated"
+            )
+    })
     @GetMapping
     public ResponseEntity<List<RecordResponseDto>> getAllRecords(
             @AuthenticationPrincipal AppUserDetails userDetails
@@ -35,6 +59,24 @@ public class RecordController {
         return ResponseEntity.status(HttpStatus.OK).body(recordService.findAllRecords(userDetails.getId()));
     }
 
+    @Operation(
+            summary = "Get records by Id",
+            description = "Returns records of completed habits by Id"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Records successfully retrieved"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "User is not authenticated"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Records not found"
+            )
+    })
     @GetMapping("/{habitId}")
     public ResponseEntity<List<RecordResponseDto>> getRecordsById(
             @PathVariable Long habitId,
@@ -45,6 +87,25 @@ public class RecordController {
                 .findRecordsByHabitId(habitId, userDetails.getId())); // в сервисе сделать методы
     }
 
+
+    @Operation(
+            summary = "Create record",
+            description = "Create record of habit"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Record successfully created"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "User is not authenticated"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Bad request to make record"
+            )
+    })
     @PostMapping()
     public ResponseEntity<RecordResponseDto> postRecord(
             @Valid @RequestBody RecordRequestDto record,
@@ -55,6 +116,29 @@ public class RecordController {
                 .createRecord(record, userDetails.getId()));
     }
 
+
+    @Operation(
+            summary = "Update record",
+            description = "Update already existed record"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "202",
+                    description = "Record successfully updated"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "User is not authenticated"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Record not found"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Bad request to update record"
+            )
+    })
     @PutMapping("/{id}")
     public ResponseEntity<RecordResponseDto> updateRecord(
             @PathVariable("id") Long id,
@@ -66,6 +150,25 @@ public class RecordController {
                 .updateRecord(id, recordToUpdate, userDetails.getId()));
     }
 
+
+    @Operation(
+            summary = "Delete record",
+            description = "Delete record"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Records successfully deleted"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "User is not authenticated"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Record not found"
+            )
+    })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteRecord(
             @PathVariable("id") Long id,

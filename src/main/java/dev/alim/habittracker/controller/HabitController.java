@@ -5,6 +5,10 @@ import dev.alim.habittracker.dto.HabitDto.HabitResponseDto;
 import dev.alim.habittracker.security.AppUserDetails;
 import dev.alim.habittracker.service.HabitService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +19,11 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+@Tag(
+        name = "Habits",
+        description = "Habit management API"
+)
 
 @RestController
 @RequestMapping("/api/habits")
@@ -28,6 +37,26 @@ public class HabitController {
         this.habitService = habitService;
     }
 
+
+    @Operation(
+            summary = "Get habit by Id",
+            description = "Returns habit by Id of the authenticated user"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Habit successfully retrieved"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "User is not authenticated"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Habit not found"
+            )
+    })
+
     @GetMapping("/{id}")
     public ResponseEntity<HabitResponseDto> getHabitById(
             @PathVariable("id") Long id,
@@ -40,6 +69,21 @@ public class HabitController {
 
     }
 
+
+    @Operation(
+            summary = "Get all habits",
+            description = "Returns all habits of the authenticated user"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Habit successfully retrieved"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "User is not authenticated"
+            )
+    })
     @GetMapping
     public ResponseEntity<List<HabitResponseDto>> getAllHabits(
             @AuthenticationPrincipal AppUserDetails currentUser
@@ -50,6 +94,29 @@ public class HabitController {
                                                                         // Надо подумать как реализовать
     }
 
+
+    @Operation(
+            summary = "Create habit",
+            description = "An authenticated user forms a habit"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Habit successfully retrieved"
+            ),
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Habit successfully created"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "User is not authenticated"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Bad request to create habit"
+            )
+    })
     @PostMapping
     public ResponseEntity<HabitResponseDto> createHabit(
             @Valid @RequestBody HabitRequestDto habitToCreate,  //концепцию понял, валидацию не забудь ;)
@@ -62,6 +129,33 @@ public class HabitController {
                 .body(habitService.createHabit(habitToCreate, currentUser.getId()));
     }
 
+
+    @Operation(
+            summary = "Update habit",
+            description = "An authenticated user update a habit"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Habit successfully retrieved"
+            ),
+            @ApiResponse(
+                    responseCode = "202",
+                    description = "Habit successfully updated"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "User is not authenticated"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Habit not found"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Bad request to update habit"
+            )
+    })
     @PutMapping("/{id}")
     public ResponseEntity<HabitResponseDto> updateHabit(
             @PathVariable("id") Long id,
@@ -76,6 +170,25 @@ public class HabitController {
 
     }
 
+
+    @Operation(
+            summary = "Delete habit",
+            description = "An authenticated user delete a habit"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Habit successfully deleted"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "User is not authenticated"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Habit not found"
+            )
+    })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteHabit(
         @PathVariable("id") Long id,

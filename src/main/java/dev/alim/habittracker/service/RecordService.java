@@ -4,9 +4,10 @@ package dev.alim.habittracker.service;
 import dev.alim.habittracker.dto.RecordDto.RecordRequestDto;
 import dev.alim.habittracker.dto.RecordDto.RecordResponseDto;
 import dev.alim.habittracker.entity.Habit;
-import dev.alim.habittracker.entity.Record;
+import dev.alim.habittracker.entity.RecordEntity;
 import dev.alim.habittracker.exception.HabitNotFoundException;
 import dev.alim.habittracker.exception.RecordNotFoundException;
+import dev.alim.habittracker.mapper.RecordMapper;
 import dev.alim.habittracker.repository.HabitRepository;
 import dev.alim.habittracker.repository.RecordRepository;
 import org.slf4j.Logger;
@@ -24,12 +25,15 @@ public class RecordService {
     private final RecordRepository recordRepository;
     private final HabitRepository habitRepository;
     private final StatsService statsService;
+    private final RecordMapper recordMapper;
 
 
-    public RecordService(RecordRepository recordRepository, HabitRepository habitRepository, StatsService statsService){
+    public RecordService(RecordRepository recordRepository, HabitRepository habitRepository,
+                         StatsService statsService, RecordMapper recordMapper){
         this.recordRepository = recordRepository;
         this.habitRepository = habitRepository;
         this.statsService = statsService;
+        this.recordMapper = recordMapper;
     }
 
     @Transactional(readOnly = true)
@@ -44,7 +48,8 @@ public class RecordService {
         }
 
         List<RecordResponseDto> recordEntity = recordRepository.findByHabit_IdAndHabit_User_Id(id, userId)
-                        .stream().map(record -> recordToRecordResponseDto(record)).toList();
+                        .stream().map(
+                                record -> recordMapper.mapRecordToRecordResponseDto(record)).toList();
 
         log.info("Successfully called findRecordById: id = {} ", id);
         return recordEntity;
@@ -54,7 +59,7 @@ public class RecordService {
         log.info("Called findAllRecords");
 
         List<RecordResponseDto> records = recordRepository.findAllByHabit_User_Id(userId)
-                .stream().map(record -> recordToRecordResponseDto(record)).toList();
+                .stream().map(record -> recordMapper.mapRecordToRecordResponseDto(record)).toList();
 
 //        List<RecordResponseDto> records = recordRepository.findAll().
 //                stream().map(record -> recordToRecordResponseDto(record) ).toList();
@@ -80,7 +85,7 @@ public class RecordService {
         }
 
 
-        var recordToCreate = new Record(
+        var recordToCreate = new RecordEntity(
                 null,
                 habit,
                 record.date()
@@ -103,7 +108,7 @@ public class RecordService {
 
         log.info("Successfully createRecord");
 
-        return recordToRecordResponseDto(savedRecord);
+        return recordMapper.mapRecordToRecordResponseDto(savedRecord);
 
     }
 
@@ -127,7 +132,7 @@ public class RecordService {
 
         log.info("Successfully update record: id = {}", id);
 
-        return recordToRecordResponseDto(record);
+        return recordMapper.mapRecordToRecordResponseDto(record);
     }
 
     @Transactional
@@ -141,20 +146,4 @@ public class RecordService {
 
         recordRepository.delete(recordToDelete);
     }
-
-
-
-    private RecordResponseDto recordToRecordResponseDto(dev.alim.habittracker.entity.Record record){
-
-        RecordResponseDto recordToResponse = new RecordResponseDto(
-                record.getId(),
-                record.getHabit().getId(),
-                record.getDate()
-                );
-        return recordToResponse;
-    }
-
-
-
-
 }

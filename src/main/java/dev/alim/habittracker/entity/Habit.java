@@ -1,10 +1,6 @@
 package dev.alim.habittracker.entity;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -32,7 +28,7 @@ public class Habit {
     private LocalDate createdAt;
 
     @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<Record> records;
+    private List<RecordEntity> records;
 
     @Column(name = "best_streak", nullable = false)
     private int bestStreak = 0;

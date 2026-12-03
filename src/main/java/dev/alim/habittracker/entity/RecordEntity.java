@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "records")
-public class Record {
+public class RecordEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,10 +26,10 @@ public class Record {
 
 
 
-    public Record() {
+    public RecordEntity() {
     }
 
-    public Record(Long id, Habit habit, LocalDate date) {
+    public RecordEntity(Long id, Habit habit, LocalDate date) {
         this.id = id;
         this.habit = habit;
         this.date = date;

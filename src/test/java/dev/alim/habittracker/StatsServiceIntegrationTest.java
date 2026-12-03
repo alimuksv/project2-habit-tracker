@@ -2,7 +2,7 @@ package dev.alim.habittracker;
 
 import dev.alim.habittracker.dto.RecordDto.RecordRequestDto;
 import dev.alim.habittracker.entity.Habit;
-import dev.alim.habittracker.entity.Record;
+import dev.alim.habittracker.entity.RecordEntity;
 import dev.alim.habittracker.entity.UserEntity;
 import dev.alim.habittracker.repository.HabitRepository;
 import dev.alim.habittracker.repository.RecordRepository;
@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
-public class StatsServiceTest {
+public class StatsServiceIntegrationTest {
 
     @Autowired
     private StatsService statsService;
@@ -62,9 +62,9 @@ public class StatsServiceTest {
         habit = habitRepository.saveAndFlush(habit);
 
         recordRepository.saveAllAndFlush(List.of(
-                new Record(null, habit, today),
-                new Record(null, habit, today.minusDays(1)),
-                new Record(null, habit, today.minusDays(2))
+                new RecordEntity(null, habit, today),
+                new RecordEntity(null, habit, today.minusDays(1)),
+                new RecordEntity(null, habit, today.minusDays(2))
                 )
         );
 
@@ -94,9 +94,9 @@ public class StatsServiceTest {
         habit = habitRepository.saveAndFlush(habit);
 
         recordRepository.saveAllAndFlush(List.of(
-                        new Record(null, habit, today),
-                        new Record(null, habit, today.minusDays(2)),
-                        new Record(null, habit, today.minusDays(3))
+                        new RecordEntity(null, habit, today),
+                        new RecordEntity(null, habit, today.minusDays(2)),
+                        new RecordEntity(null, habit, today.minusDays(3))
                 )
         );
 
@@ -126,9 +126,9 @@ public class StatsServiceTest {
         habit = habitRepository.saveAndFlush(habit);
 
         recordRepository.saveAllAndFlush(List.of(
-                new Record(null, habit, today),
-                new Record(null, habit, today.minusDays(3)),
-                new Record(null, habit, today.minusDays(4))
+                new RecordEntity(null, habit, today),
+                new RecordEntity(null, habit, today.minusDays(3)),
+                new RecordEntity(null, habit, today.minusDays(4))
                 )
         );
 
@@ -166,11 +166,11 @@ public class StatsServiceTest {
         habit = habitRepository.saveAndFlush(habit);
 
         recordRepository.saveAllAndFlush(List.of(
-                        new Record(null, habit, today),
-                        new Record(null, habit, today.minusDays(1)),
-                        new Record(null, habit, today.minusDays(2)),
-                        new Record(null, habit, today.minusDays(4)),
-                        new Record(null, habit, today.minusDays(6))
+                        new RecordEntity(null, habit, today),
+                        new RecordEntity(null, habit, today.minusDays(1)),
+                        new RecordEntity(null, habit, today.minusDays(2)),
+                        new RecordEntity(null, habit, today.minusDays(4)),
+                        new RecordEntity(null, habit, today.minusDays(6))
                 )
         );
 

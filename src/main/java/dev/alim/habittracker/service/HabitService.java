@@ -8,12 +8,13 @@ import dev.alim.habittracker.exception.HabitNotFoundException;
 
 import dev.alim.habittracker.repository.HabitRepository;
 import dev.alim.habittracker.repository.UserRepository;
+import dev.alim.habittracker.mapper.HabitMapper;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 import java.util.*;
 
@@ -25,10 +26,12 @@ public class HabitService{
 
     private final HabitRepository repository;
     private final UserRepository userRepository;
+    private final HabitMapper habitMapper;
 
-    public HabitService(HabitRepository repository, UserRepository userRepository) {
+    public HabitService(HabitRepository repository, UserRepository userRepository, HabitMapper habitMapper) {
         this.repository = repository;
         this.userRepository = userRepository;
+        this.habitMapper = habitMapper;
     }
 
     @Transactional(readOnly = true)
@@ -39,7 +42,7 @@ public class HabitService{
                 .orElseThrow(() -> new HabitNotFoundException("Habit not found by id = " + habitId));
 
         log.info("Successfully getHabitById: id = {}", habitId);
-        return habitToResponseDto(habitEntity);
+        return habitMapper.mapHabitToHabitResponseDto(habitEntity);
     }
 
     @Transactional(readOnly = true)
@@ -48,7 +51,7 @@ public class HabitService{
 
     List<HabitResponseDto> habits = repository.findAllByUser_Id(userId)
             .stream()
-            .map(habit -> habitToResponseDto(habit))
+            .map(habit -> habitMapper.mapHabitToHabitResponseDto(habit))
             .toList();
 
     log.info("Successfully findAllHabits");
@@ -82,8 +85,8 @@ public class HabitService{
         var savedEntity = repository.save(newHabit);
 
         log.info("Successfully createHabit");
-                                                ///savedEntity, а не newHabit т.к после сохранения,
-        return habitToResponseDto(savedEntity); /// бд сама дает идентификатор(id) и мы корректно возвращаем результат
+                                                                    ///savedEntity, а не newHabit т.к после сохранения,
+        return habitMapper.mapHabitToHabitResponseDto(savedEntity); /// бд сама дает идентификатор(id) и мы корректно возвращаем результат
     }
 
     @Transactional
@@ -113,7 +116,7 @@ public class HabitService{
 
         log.info("Successfully deleteHabitById: id = {}, updated habit = {}", id, habitToUpdate);
 
-        return habitToResponseDto(habit);
+        return habitMapper.mapHabitToHabitResponseDto(habit);
     }
 
     @Transactional
@@ -128,18 +131,5 @@ public class HabitService{
         log.info("Successfully deleteHabitById: habitId = {}", habitId);
         repository.delete(habit);
 
-    }
-
-    //Быстрое преобразование Entity в DTO
-    private HabitResponseDto habitToResponseDto(Habit habit){
-
-        return new HabitResponseDto(
-                habit.getId(),
-                habit.getName(),
-                habit.getDescription(),
-                habit.getTarget(),
-                habit.getCreatedAt(),
-                habit.getUser().getUsername()
-        );
     }
 }
