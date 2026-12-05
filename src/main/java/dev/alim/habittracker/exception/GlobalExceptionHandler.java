@@ -3,6 +3,7 @@ package dev.alim.habittracker.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -48,6 +49,19 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorDto);
     }
 
+    @ExceptionHandler(RecordNotFoundException.class)
+    public ResponseEntity<ErrorResponseDto> handleRecordNotFoundException(
+            RecordNotFoundException e
+    ){
+        log.error("Handle RecordNotFoundException: ", e);
+
+        var errorDto = new ErrorResponseDto(
+                "Record not found",
+                e.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorDto);
+    }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponseDto> handleIllegalArgumentException(
@@ -64,7 +78,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<ErrorResponseDto> handleIllegalArgumentException(
+    public ResponseEntity<ErrorResponseDto> handleIllegalStateException(
             IllegalStateException e
     ){
         log.error("Handle IllegalArgumentException ", e);
@@ -130,6 +144,19 @@ public class GlobalExceptionHandler {
                 LocalDateTime.now()
         );
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorDto);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponseDto> handleDataIntegrityViolationException(
+            DataIntegrityViolationException e
+    ){
+        log.error("Handle DataIntegrityViolationException");
+        var errorDto = new ErrorResponseDto(
+                "Invalid input",
+                e.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDto);
     }
 
 }

@@ -2,6 +2,13 @@ databaseChangeLog:
   - changeSet:
       id: 008-habit-user-nut-null
       author: alim
+
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM habits WHERE user_id IS NULL
+
       changes:
         - addNotNullConstraint:
             tableName: habits

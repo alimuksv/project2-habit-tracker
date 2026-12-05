@@ -6,6 +6,7 @@ import dev.alim.habittracker.dto.authDto.RegisterRequestDto;
 import dev.alim.habittracker.dto.authDto.RegisterResponseDto;
 import dev.alim.habittracker.entity.UserEntity;
 import dev.alim.habittracker.exception.UserAlreadyExistsException;
+import dev.alim.habittracker.repository.HabitRepository;
 import dev.alim.habittracker.repository.UserRepository;
 import dev.alim.habittracker.security.AppUserDetails;
 import dev.alim.habittracker.security.JwtService;
@@ -26,6 +27,7 @@ import java.util.Locale;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final HabitRepository habitRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
@@ -65,9 +67,24 @@ public class UserService {
         );
         log.info("Successfully create new user");
 
+        ///проверка на первого юзера для присвоения уже существующих привычек
+        boolean firstUser = userRepository.count() == 0;
+
         //5 Сохраняем в БД
         UserEntity savedUser = userRepository.save(user);
         log.info("Successfully saved new user");
+
+        ///продолжение проверки уже после соззданиея(для доступа уже к созданному юзеру)
+        if(firstUser){
+            int assigned = habitRepository.assignUnownedHabitsToUser(
+                    savedUser.getId()
+            );
+            log.info(
+                    "Assigned {} legacy habits to first user id = {}",
+                    assigned,
+                    savedUser.getId()
+            );
+        }
 
         //6 возврат Dto
         return new RegisterResponseDto(savedUser.getUsername());

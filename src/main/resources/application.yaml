@@ -12,8 +12,8 @@ spring:
 
   datasource:
     url: jdbc:postgresql://localhost:5432/habit_tracker
-    username: postgres
-    password: secret
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
 
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml

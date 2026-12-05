@@ -8,6 +8,7 @@ import dev.alim.habittracker.service.HabitService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -27,6 +28,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/habits")
+@SecurityRequirement(name = "bearerAuth")
 public class HabitController {
 
     private final HabitService habitService;
@@ -101,10 +103,6 @@ public class HabitController {
     )
     @ApiResponses(value = {
             @ApiResponse(
-                    responseCode = "200",
-                    description = "Habit successfully retrieved"
-            ),
-            @ApiResponse(
                     responseCode = "201",
                     description = "Habit successfully created"
             ),
@@ -140,10 +138,6 @@ public class HabitController {
                     description = "Habit successfully retrieved"
             ),
             @ApiResponse(
-                    responseCode = "202",
-                    description = "Habit successfully updated"
-            ),
-            @ApiResponse(
                     responseCode = "401",
                     description = "User is not authenticated"
             ),
@@ -165,7 +159,7 @@ public class HabitController {
         log.info("Called updateHabit: id = {} , habitToUpdate = {}", id, habitToUpdate);
 
             var updatedHabit = habitService.updateHabitById(id, currentUser.getId(), habitToUpdate);
-            return ResponseEntity.status(HttpStatus.ACCEPTED)
+            return ResponseEntity.status(HttpStatus.OK)
                     .body(updatedHabit);
 
     }
@@ -177,7 +171,7 @@ public class HabitController {
     )
     @ApiResponses(value = {
             @ApiResponse(
-                    responseCode = "200",
+                    responseCode = "204",
                     description = "Habit successfully deleted"
             ),
             @ApiResponse(
@@ -197,7 +191,7 @@ public class HabitController {
         log.info("Called deleteHabit: id = {}", id);
 
             habitService.deleteHabitById(id, currentUser.getId());
-            return ResponseEntity.ok().build();
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
 
     }
 

@@ -126,14 +126,14 @@ public class StatsServiceIntegrationTest {
         habit = habitRepository.saveAndFlush(habit);
 
         recordRepository.saveAllAndFlush(List.of(
-                new RecordEntity(null, habit, today),
+                new RecordEntity(null, habit, today.minusDays(2)),
                 new RecordEntity(null, habit, today.minusDays(3)),
                 new RecordEntity(null, habit, today.minusDays(4))
                 )
         );
 
         recordService.createRecord(
-                new RecordRequestDto(habit.getId(),today.minusDays(2)),
+                habit.getId(),
                 johnId
         );
 
@@ -141,6 +141,57 @@ public class StatsServiceIntegrationTest {
                 .findById(habit.getId()).orElseThrow();
 
         assertEquals(3, updatedHabit.getBestStreak());
+    }
+
+    @Test
+    void checkBestStreakAfterDeleteTest(){
+
+        LocalDate today = LocalDate.now();
+
+        UserEntity john = userRepository.save(
+                new UserEntity("john", "john@test.com", "hash")
+        );
+        long johnId = john.getId();
+
+        Habit habit = new Habit(
+                null,
+                "learn boot",
+                "at least 4 hours",
+                4,
+                john
+        );
+
+        habit = habitRepository.saveAndFlush(habit);
+
+        List<RecordEntity> records = recordRepository.saveAllAndFlush(List.of(
+                        new RecordEntity(null, habit, today.minusDays(2)),
+                        new RecordEntity(null, habit, today.minusDays(3)),
+                        new RecordEntity(null, habit, today.minusDays(4))
+                        )
+        );
+
+        recordService.createRecord(
+                habit.getId(),
+                johnId
+        );
+
+        ///before delete
+        assertEquals(3, habit.getBestStreak());
+
+        recordService.deleteRecord(
+                records.getFirst().getId(),
+                johnId
+        );
+
+        Habit updatedHabit = habitRepository
+                .findById(habit.getId()).orElseThrow();
+
+        assertEquals(3, recordRepository.findByHabit_IdAndHabit_User_Id(
+                habit.getId(), johnId)
+                .size()
+        );
+        ///after delete
+        assertEquals(2, updatedHabit.getBestStreak());
     }
 
     @Test

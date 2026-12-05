@@ -127,7 +127,7 @@ public class StatsService {
 
     }
 
-
+    @Transactional(readOnly = true)
     public double calculateCompletionRate(Long habitId, Long userId){
 
         List<RecordEntity> records =
@@ -156,25 +156,20 @@ public class StatsService {
 
     }
 
+    @Transactional(readOnly = true)
     public int calculateCurrentStreak(Long habitId, Long userId){
 
         List<RecordEntity> records = new ArrayList<>(
                 recordRepository.findByHabit_IdAndHabit_User_IdOrderByDateDesc(habitId, userId));
 
-//        records.sort(
-//                Comparator.comparing(dev.alim.habittracker.entity.Record::getDate).reversed()
-//        );
-
         LocalDate currentDate = LocalDate.now();
-        LocalDate dayBeforeCurrent = currentDate.minusDays(1);
         int streak = 0;
 
         if (records.isEmpty()){
-            return streak;
+            return 0;
         }
-        if (!records.getFirst().getDate().equals(dayBeforeCurrent) &&
-                !records.getFirst().getDate().equals(currentDate)){
-            return streak;
+        if (!records.getFirst().getDate().equals(currentDate)){
+            return 0;
         }
         else {
 
@@ -200,6 +195,7 @@ public class StatsService {
         return streak;
     }
 
+    @Transactional(readOnly = true)
     public int calculateBestStreak(Long habitId, Long userId) {
 
         List<RecordEntity> records = new ArrayList<>(

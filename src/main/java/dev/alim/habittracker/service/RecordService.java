@@ -7,6 +7,7 @@ import dev.alim.habittracker.entity.Habit;
 import dev.alim.habittracker.entity.RecordEntity;
 import dev.alim.habittracker.exception.HabitNotFoundException;
 import dev.alim.habittracker.exception.RecordNotFoundException;
+import dev.alim.habittracker.exception.UserAlreadyExistsException;
 import dev.alim.habittracker.mapper.RecordMapper;
 import dev.alim.habittracker.repository.HabitRepository;
 import dev.alim.habittracker.repository.RecordRepository;
@@ -15,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -69,15 +71,18 @@ public class RecordService {
 
     @Transactional
     public RecordResponseDto createRecord(
-            RecordRequestDto record, Long userId){
+            Long habitId, Long userId){
         log.info("Called createRecord");
 
-        Habit habit = habitRepository.findByIdAndUser_Id(record.habitId(), userId)
-                .orElseThrow(() -> new HabitNotFoundException("Habit not found by habitId = " + record.habitId() ));
+        LocalDate today = LocalDate.now();
+
+        Habit habit = habitRepository.findByIdAndUser_Id(habitId, userId)
+                .orElseThrow(() -> new HabitNotFoundException("Habit not found by habitId = " + habitId ));
+
 
         boolean alreadyRecorded = recordRepository.existsByHabit_IdAndDate(
-                record.habitId(),
-                record.date()
+                habitId,
+                today
         );
 
         if (alreadyRecorded){
@@ -88,7 +93,7 @@ public class RecordService {
         var recordToCreate = new RecordEntity(
                 null,
                 habit,
-                record.date()
+                today
         );
 
         var savedRecord = recordRepository.save(recordToCreate);
@@ -117,6 +122,9 @@ public class RecordService {
 
         log.info("Called updateRecord: id = {} ", id);
 
+        if (!recordToUpdate.date().equals(LocalDate.now())){
+            throw new UserAlreadyExistsException("Отмечать можно только за сегодня");
+        }
         var record = recordRepository.findByIdAndHabit_User_Id(id, userId)
                 .orElseThrow(() -> new RecordNotFoundException("Record not found by id = " + id));
 
@@ -142,8 +150,18 @@ public class RecordService {
         ///почему подход без if, чтоб сразу удалеть именно рассматриваемую сущность
         var recordToDelete = recordRepository.findByIdAndHabit_User_Id(id, userId)
                         .orElseThrow(() -> new RecordNotFoundException("Record not found"));
+
         log.info("Successfully delete record by id = " + id);
 
         recordRepository.delete(recordToDelete);
+        ///Запланированное удаление в БД
+        recordRepository.flush();
+
+        Habit habit = recordToDelete.getHabit();
+        int newBestStreak = statsService.calculateBestStreak(
+            habit.getId(), userId
+        );
+
+        habit.setBestStreak(newBestStreak);
     }
 }

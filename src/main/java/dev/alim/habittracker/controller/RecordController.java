@@ -8,6 +8,7 @@ import dev.alim.habittracker.service.RecordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -26,6 +27,7 @@ import java.util.List;
 )
 @RestController
 @RequestMapping("/api/records")
+@SecurityRequirement(name = "bearerAuth")
 public class RecordController {
 
     private final RecordService recordService;
@@ -106,14 +108,14 @@ public class RecordController {
                     description = "Bad request to make record"
             )
     })
-    @PostMapping()
+    @PostMapping("/{habitId}")
     public ResponseEntity<RecordResponseDto> postRecord(
-            @Valid @RequestBody RecordRequestDto record,
+            @PathVariable Long habitId,
             @AuthenticationPrincipal AppUserDetails userDetails
     ){
         log.info("Called postRecord");
         return ResponseEntity.status(HttpStatus.CREATED).body(recordService
-                .createRecord(record, userDetails.getId()));
+                .createRecord(habitId, userDetails.getId()));
     }
 
 
@@ -123,7 +125,7 @@ public class RecordController {
     )
     @ApiResponses(value = {
             @ApiResponse(
-                    responseCode = "202",
+                    responseCode = "200",
                     description = "Record successfully updated"
             ),
             @ApiResponse(
@@ -146,7 +148,7 @@ public class RecordController {
             @AuthenticationPrincipal AppUserDetails userDetails
     ){
         log.info("Called updateRecord: id = {} ", id);
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(recordService
+        return ResponseEntity.status(HttpStatus.OK).body(recordService
                 .updateRecord(id, recordToUpdate, userDetails.getId()));
     }
 
@@ -157,7 +159,7 @@ public class RecordController {
     )
     @ApiResponses(value = {
             @ApiResponse(
-                    responseCode = "200",
+                    responseCode = "204",
                     description = "Records successfully deleted"
             ),
             @ApiResponse(
@@ -176,6 +178,6 @@ public class RecordController {
     ){
         log.info("Called deleteRecord: id = {}", id);
         recordService.deleteRecord(id, userDetails.getId());
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 }
