@@ -1,8 +1,8 @@
-package dev.alim.habittracker;
+package dev.alim.habittracker.integration;
 
 
-import dev.alim.habittracker.dto.HabitDto.HabitRequestDto;
-import dev.alim.habittracker.dto.HabitDto.HabitResponseDto;
+import dev.alim.habittracker.dto.habitDto.HabitRequestDto;
+import dev.alim.habittracker.dto.habitDto.HabitResponseDto;
 import dev.alim.habittracker.entity.Habit;
 import dev.alim.habittracker.entity.UserEntity;
 import dev.alim.habittracker.exception.HabitNotFoundException;

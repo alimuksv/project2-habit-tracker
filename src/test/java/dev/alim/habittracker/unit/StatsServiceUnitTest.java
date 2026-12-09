@@ -1,9 +1,9 @@
-package dev.alim.habittracker;
+package dev.alim.habittracker.unit;
 
-import dev.alim.habittracker.dto.StatsDto.DailyStatsResponseDto;
-import dev.alim.habittracker.dto.StatsDto.HabitStatsResponseDto;
-import dev.alim.habittracker.dto.StatsDto.WeekHabitDto;
-import dev.alim.habittracker.dto.StatsDto.WeekStatsResponseDto;
+import dev.alim.habittracker.dto.statsDto.DailyStatsResponseDto;
+import dev.alim.habittracker.dto.statsDto.HabitStatsResponseDto;
+import dev.alim.habittracker.dto.statsDto.WeekHabitDto;
+import dev.alim.habittracker.dto.statsDto.WeekStatsResponseDto;
 import dev.alim.habittracker.entity.Habit;
 import dev.alim.habittracker.entity.RecordEntity;
 import dev.alim.habittracker.repository.HabitRepository;

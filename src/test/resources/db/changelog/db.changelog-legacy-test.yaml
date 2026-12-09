@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-create-habits-table.yaml
+
+  - include:
+      file: db/changelog/changes/002-create-records-table.yaml
+
+  - include:
+      file: db/changelog/changes/003-change-all-date-type.yaml
+
+  - include:
+      file: db/changelog/changes/004-add-best-streak-to-habits.yaml
+
+  - include:
+      file: db/changelog/changes/005-create-users-table.yaml
+
+  - include:
+      file: db/changelog/changes/006-add-user-id-to-habits.yaml
+
+  - changeSet:
+      id: h2-test-align-description-type
+      author: alim
+      changes:
+        - modifyDataType:
+            tableName: habits
+            columnName: description
+            newDataType: VARCHAR(255)

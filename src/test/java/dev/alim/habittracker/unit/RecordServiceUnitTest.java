@@ -1,19 +1,16 @@
-package dev.alim.habittracker;
+package dev.alim.habittracker.unit;
 
-import dev.alim.habittracker.dto.RecordDto.RecordResponseDto;
-import dev.alim.habittracker.entity.Habit;
+import dev.alim.habittracker.dto.recordDto.RecordResponseDto;
 import dev.alim.habittracker.entity.RecordEntity;
 import dev.alim.habittracker.mapper.RecordMapper;
 import dev.alim.habittracker.repository.HabitRepository;
 import dev.alim.habittracker.repository.RecordRepository;
-import dev.alim.habittracker.service.HabitService;
 import dev.alim.habittracker.service.RecordService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -24,7 +21,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class RecordServiceTest {
+public class RecordServiceUnitTest {
 
     @Mock
     private RecordRepository recordRepository;
@@ -79,5 +76,4 @@ public class RecordServiceTest {
                 .findByHabit_IdAndHabit_User_Id(habitId, userId);
 
     }
-
 }

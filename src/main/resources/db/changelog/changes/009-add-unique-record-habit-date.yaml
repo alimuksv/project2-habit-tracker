@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-add-unique-record-habit-date
+      author: alim
+      changes:
+        - addUniqueConstraint:
+            tableName: records
+            columnNames: habit_id, date
+            constraintName: uk_records_habit_date

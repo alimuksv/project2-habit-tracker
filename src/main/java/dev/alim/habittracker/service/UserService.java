@@ -67,24 +67,11 @@ public class UserService {
         );
         log.info("Successfully create new user");
 
-        ///проверка на первого юзера для присвоения уже существующих привычек
-        boolean firstUser = userRepository.count() == 0;
 
         //5 Сохраняем в БД
         UserEntity savedUser = userRepository.save(user);
         log.info("Successfully saved new user");
 
-        ///продолжение проверки уже после соззданиея(для доступа уже к созданному юзеру)
-        if(firstUser){
-            int assigned = habitRepository.assignUnownedHabitsToUser(
-                    savedUser.getId()
-            );
-            log.info(
-                    "Assigned {} legacy habits to first user id = {}",
-                    assigned,
-                    savedUser.getId()
-            );
-        }
 
         //6 возврат Dto
         return new RegisterResponseDto(savedUser.getUsername());

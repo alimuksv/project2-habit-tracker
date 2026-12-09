@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-recalculate-best-streaks
+      author: alim
+      changes:
+        - sql:
+            sql: |
+              WITH distinct_dates AS (
+                  SELECT DISTINCT
+                      habit_id,
+                      date AS record_date
+                  FROM records
+              ),
+              numbered_dates AS (
+                  SELECT
+                      habit_id,
+                      record_date,
+                      record_date -
+                      (ROW_NUMBER() OVER (
+                          PARTITION BY habit_id
+                          ORDER BY record_date
+                      ))::int AS streak_group
+                  FROM distinct_dates
+              ),
+              streak_lengths AS (
+                  SELECT
+                      habit_id,
+                      streak_group,
+                      COUNT(*)::int AS streak_length
+                  FROM numbered_dates
+                  GROUP BY habit_id, streak_group
+              ),
+              best_streaks AS (
+                  SELECT
+                      habit_id,
+                      MAX(streak_length) AS best_streak
+                  FROM streak_lengths
+                  GROUP BY habit_id
+              )
+              UPDATE habits h
+              SET best_streak = COALESCE(
+                  (
+                      SELECT bs.best_streak
+                      FROM best_streaks bs
+                      WHERE bs.habit_id = h.id
+                  ),
+                  0
+              );

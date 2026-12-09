@@ -1,4 +1,4 @@
-package dev.alim.habittracker.dto.StatsDto;
+package dev.alim.habittracker.dto.statsDto;
 
 public record HabitStatsResponseDto(
 

@@ -1,13 +1,12 @@
 package dev.alim.habittracker.service;
 
 
-import dev.alim.habittracker.dto.RecordDto.RecordRequestDto;
-import dev.alim.habittracker.dto.RecordDto.RecordResponseDto;
+import dev.alim.habittracker.dto.recordDto.RecordRequestDto;
+import dev.alim.habittracker.dto.recordDto.RecordResponseDto;
 import dev.alim.habittracker.entity.Habit;
 import dev.alim.habittracker.entity.RecordEntity;
 import dev.alim.habittracker.exception.HabitNotFoundException;
 import dev.alim.habittracker.exception.RecordNotFoundException;
-import dev.alim.habittracker.exception.UserAlreadyExistsException;
 import dev.alim.habittracker.mapper.RecordMapper;
 import dev.alim.habittracker.repository.HabitRepository;
 import dev.alim.habittracker.repository.RecordRepository;
@@ -38,6 +37,7 @@ public class RecordService {
         this.recordMapper = recordMapper;
     }
 
+
     @Transactional(readOnly = true)
     public List<RecordResponseDto> findRecordsByHabitId(
             Long id, Long userId
@@ -56,6 +56,8 @@ public class RecordService {
         log.info("Successfully called findRecordById: id = {} ", id);
         return recordEntity;
     }
+
+
     @Transactional(readOnly = true)
     public List<RecordResponseDto> findAllRecords(Long userId){
         log.info("Called findAllRecords");
@@ -63,11 +65,9 @@ public class RecordService {
         List<RecordResponseDto> records = recordRepository.findAllByHabit_User_Id(userId)
                 .stream().map(record -> recordMapper.mapRecordToRecordResponseDto(record)).toList();
 
-//        List<RecordResponseDto> records = recordRepository.findAll().
-//                stream().map(record -> recordToRecordResponseDto(record) ).toList();
-
         return records;
     }
+
 
     @Transactional
     public RecordResponseDto createRecord(
@@ -96,20 +96,14 @@ public class RecordService {
                 today
         );
 
-        var savedRecord = recordRepository.save(recordToCreate);
-
         //Проверка валидности лучшей серии при добавлении Record
-        int bestStreak = statsService.calculateBestStreak(habit.getId(), userId);
 
-        if(bestStreak > habit.getBestStreak()) {
+        var savedRecord = recordRepository.saveAndFlush(recordToCreate);
 
-            log.info("Set new bestStreak by habitId = {}", habit.getId());
-            habit.setBestStreak(bestStreak);
+        int bestStreak =
+                statsService.calculateBestStreak(habit.getId(), userId);
 
-            ///Hibernate гарантирует изменения в БД
-            habit.setBestStreak(bestStreak);
-
-        }
+        habit.setBestStreak(bestStreak);
 
         log.info("Successfully createRecord");
 
@@ -117,13 +111,14 @@ public class RecordService {
 
     }
 
+
     @Transactional
     public RecordResponseDto updateRecord(Long id, RecordRequestDto recordToUpdate, Long userId){
 
         log.info("Called updateRecord: id = {} ", id);
 
         if (!recordToUpdate.date().equals(LocalDate.now())){
-            throw new UserAlreadyExistsException("Отмечать можно только за сегодня");
+            throw new IllegalArgumentException("Отмечать можно только за сегодня");
         }
         var record = recordRepository.findByIdAndHabit_User_Id(id, userId)
                 .orElseThrow(() -> new RecordNotFoundException("Record not found by id = " + id));
@@ -133,35 +128,41 @@ public class RecordService {
             throw new IllegalStateException("Record already exists");
         }
 
-        ///record.setHabit(habit); смотря по ТЗ, можно ли разрешать изменение в записи
         record.setDate(recordToUpdate.date());
 
-        ///Опять dirtyChecking, не нужно самому сохранять, т.к. транзакция и гарантии Hibernate
+        recordRepository.flush();
+
+        Habit habit = record.getHabit();
+
+        int recalculatedBestStreak =
+                statsService.calculateBestStreak(habit.getId(), userId);
+
+        habit.setBestStreak(recalculatedBestStreak);
 
         log.info("Successfully update record: id = {}", id);
 
         return recordMapper.mapRecordToRecordResponseDto(record);
     }
 
+
     @Transactional
     public void deleteRecord(Long id, Long userId){
         log.info("Called deleteRecord: id = {}", id);
 
-        ///почему подход без if, чтоб сразу удалеть именно рассматриваемую сущность
         var recordToDelete = recordRepository.findByIdAndHabit_User_Id(id, userId)
                         .orElseThrow(() -> new RecordNotFoundException("Record not found"));
 
         log.info("Successfully delete record by id = " + id);
 
+        Habit habit = recordToDelete.getHabit();
+
         recordRepository.delete(recordToDelete);
         ///Запланированное удаление в БД
         recordRepository.flush();
 
-        Habit habit = recordToDelete.getHabit();
-        int newBestStreak = statsService.calculateBestStreak(
-            habit.getId(), userId
-        );
+        int recalculatedBestStreak =
+                statsService.calculateBestStreak(habit.getId(), userId);
 
-        habit.setBestStreak(newBestStreak);
+        habit.setBestStreak(recalculatedBestStreak);
     }
 }

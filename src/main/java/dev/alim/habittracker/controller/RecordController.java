@@ -1,8 +1,8 @@
 package dev.alim.habittracker.controller;
 
 
-import dev.alim.habittracker.dto.RecordDto.RecordRequestDto;
-import dev.alim.habittracker.dto.RecordDto.RecordResponseDto;
+import dev.alim.habittracker.dto.recordDto.RecordRequestDto;
+import dev.alim.habittracker.dto.recordDto.RecordResponseDto;
 import dev.alim.habittracker.security.AppUserDetails;
 import dev.alim.habittracker.service.RecordService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,7 +26,7 @@ import java.util.List;
         description = "Records management API"
 )
 @RestController
-@RequestMapping("/api/records")
+@RequestMapping("/api")
 @SecurityRequirement(name = "bearerAuth")
 public class RecordController {
 
@@ -52,7 +52,7 @@ public class RecordController {
                     description = "User is not authenticated"
             )
     })
-    @GetMapping
+    @GetMapping("/habits/records")
     public ResponseEntity<List<RecordResponseDto>> getAllRecords(
             @AuthenticationPrincipal AppUserDetails userDetails
             ){
@@ -79,9 +79,9 @@ public class RecordController {
                     description = "Records not found"
             )
     })
-    @GetMapping("/{habitId}")
+    @GetMapping("/habits/{habitId}/records")
     public ResponseEntity<List<RecordResponseDto>> getRecordsById(
-            @PathVariable Long habitId,
+            @PathVariable("habitId") Long habitId,
             @AuthenticationPrincipal AppUserDetails userDetails
     ){
         log.info("Called getRecordById: id = {}", habitId);
@@ -108,9 +108,9 @@ public class RecordController {
                     description = "Bad request to make record"
             )
     })
-    @PostMapping("/{habitId}")
+    @PostMapping("/habits/{habitId}/records")
     public ResponseEntity<RecordResponseDto> postRecord(
-            @PathVariable Long habitId,
+            @PathVariable("habitId") Long habitId,
             @AuthenticationPrincipal AppUserDetails userDetails
     ){
         log.info("Called postRecord");
@@ -141,9 +141,9 @@ public class RecordController {
                     description = "Bad request to update record"
             )
     })
-    @PutMapping("/{id}")
+    @PutMapping("/habits/{recordId}/records")
     public ResponseEntity<RecordResponseDto> updateRecord(
-            @PathVariable("id") Long id,
+            @PathVariable("recordId") Long id,
             @Valid @RequestBody RecordRequestDto recordToUpdate,
             @AuthenticationPrincipal AppUserDetails userDetails
     ){
@@ -171,13 +171,13 @@ public class RecordController {
                     description = "Record not found"
             )
     })
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/habits/{recordId}/records")
     public ResponseEntity<Void> deleteRecord(
-            @PathVariable("id") Long id,
+            @PathVariable("recordId") Long id,
             @AuthenticationPrincipal AppUserDetails userDetails
     ){
         log.info("Called deleteRecord: id = {}", id);
         recordService.deleteRecord(id, userDetails.getId());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

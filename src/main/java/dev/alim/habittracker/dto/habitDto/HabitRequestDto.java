@@ -1,9 +1,8 @@
-package dev.alim.habittracker.dto.HabitDto;
+package dev.alim.habittracker.dto.habitDto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import org.springframework.format.annotation.NumberFormat;
 
 public record HabitRequestDto(
     @NotBlank(message = "Name is required")

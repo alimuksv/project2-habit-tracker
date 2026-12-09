@@ -1,4 +1,4 @@
-package dev.alim.habittracker.dto.RecordDto;
+package dev.alim.habittracker.dto.recordDto;
 
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;

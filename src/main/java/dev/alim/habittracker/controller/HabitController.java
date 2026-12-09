@@ -1,7 +1,7 @@
 package dev.alim.habittracker.controller;
 
-import dev.alim.habittracker.dto.HabitDto.HabitRequestDto;
-import dev.alim.habittracker.dto.HabitDto.HabitResponseDto;
+import dev.alim.habittracker.dto.habitDto.HabitRequestDto;
+import dev.alim.habittracker.dto.habitDto.HabitResponseDto;
 import dev.alim.habittracker.security.AppUserDetails;
 import dev.alim.habittracker.service.HabitService;
 

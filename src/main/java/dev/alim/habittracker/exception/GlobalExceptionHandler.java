@@ -152,11 +152,25 @@ public class GlobalExceptionHandler {
     ){
         log.error("Handle DataIntegrityViolationException");
         var errorDto = new ErrorResponseDto(
-                "Invalid input",
+                "Invalid data input",
                 e.getMessage(),
                 LocalDateTime.now()
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDto);
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponseDto> handleUsernameNotFoundException(
+            UserNotFoundException e
+    ){
+        log.error("Handle UserNotFoundException");
+
+        var responseDto = new ErrorResponseDto(
+                "User not found",
+                e.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
     }
 
 }

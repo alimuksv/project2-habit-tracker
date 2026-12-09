@@ -1,6 +1,5 @@
-package dev.alim.habittracker;
+package dev.alim.habittracker.integration;
 
-import dev.alim.habittracker.dto.RecordDto.RecordRequestDto;
 import dev.alim.habittracker.entity.Habit;
 import dev.alim.habittracker.entity.RecordEntity;
 import dev.alim.habittracker.entity.UserEntity;

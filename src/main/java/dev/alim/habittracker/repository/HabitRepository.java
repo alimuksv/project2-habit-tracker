@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Set;
 
 public interface HabitRepository extends JpaRepository<Habit,Long> {
 
@@ -17,12 +18,19 @@ public interface HabitRepository extends JpaRepository<Habit,Long> {
 
     boolean existsByIdAndUser_Id(Long id, Long user_id);
 
-    @Modifying(flushAutomatically = true)
+    @Modifying(
+            flushAutomatically = true,
+            clearAutomatically = true
+    )
     @Query(value = """
-            UPDATE habits
-            SET user_id = :userId
-            WHERE user_id IS NULL
-            """, nativeQuery = true)
-    int assignUnownedHabitsToUser(@Param("userId")Long userId);
+        UPDATE habits
+        SET user_id = :userId
+        WHERE id IN (:habitIds)
+          AND user_id IS NULL
+        """, nativeQuery = true)
+    int assignUnownedHabitsToUser(
+            @Param("userId") Long userId,
+            @Param("habitIds") Set<Long> habitIds
+    );
 
 }

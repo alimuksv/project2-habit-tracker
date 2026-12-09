@@ -18,3 +18,9 @@ databaseChangeLog:
   - include:
       file: changes/008-habit-user-not-null.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/009-add-unique-record-habit-date.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/010-recalculate-best-streaks.yaml
+      relativeToChangelogFile: true

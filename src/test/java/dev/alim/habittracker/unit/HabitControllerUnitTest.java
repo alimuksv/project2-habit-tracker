@@ -1,9 +1,9 @@
-package dev.alim.habittracker;
+package dev.alim.habittracker.unit;
 
 import dev.alim.habittracker.config.SecurityConfig;
 import dev.alim.habittracker.controller.HabitController;
-import dev.alim.habittracker.dto.HabitDto.HabitRequestDto;
-import dev.alim.habittracker.dto.HabitDto.HabitResponseDto;
+import dev.alim.habittracker.dto.habitDto.HabitRequestDto;
+import dev.alim.habittracker.dto.habitDto.HabitResponseDto;
 import dev.alim.habittracker.entity.UserEntity;
 import dev.alim.habittracker.exception.HabitNotFoundException;
 import dev.alim.habittracker.security.AppUserDetails;
@@ -11,7 +11,6 @@ import dev.alim.habittracker.security.JwtService;
 import dev.alim.habittracker.service.HabitService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -21,7 +20,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
-import java.util.Optional;
 
 import static dev.alim.habittracker.service.RecordService.log;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,7 +32,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 

@@ -1,6 +1,4 @@
-package dev.alim.habittracker.dto.HabitDto;
-
-import dev.alim.habittracker.entity.UserEntity;
+package dev.alim.habittracker.dto.habitDto;
 
 import java.time.LocalDate;
 

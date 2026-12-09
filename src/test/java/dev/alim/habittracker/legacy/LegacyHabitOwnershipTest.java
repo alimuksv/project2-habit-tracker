@@ -1,4 +1,4 @@
-package dev.alim.habittracker;
+package dev.alim.habittracker.legacy;
 
 
 import dev.alim.habittracker.dto.authDto.RegisterRequestDto;

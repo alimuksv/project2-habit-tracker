@@ -1,7 +1,7 @@
 package dev.alim.habittracker.service;
 
 
-import dev.alim.habittracker.dto.StatsDto.*;
+import dev.alim.habittracker.dto.statsDto.*;
 import dev.alim.habittracker.entity.Habit;
 import dev.alim.habittracker.entity.RecordEntity;
 import dev.alim.habittracker.exception.HabitNotFoundException;

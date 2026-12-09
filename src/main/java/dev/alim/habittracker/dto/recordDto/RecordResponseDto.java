@@ -1,4 +1,4 @@
-package dev.alim.habittracker.dto.RecordDto;
+package dev.alim.habittracker.dto.recordDto;
 
 import java.time.LocalDate;
 

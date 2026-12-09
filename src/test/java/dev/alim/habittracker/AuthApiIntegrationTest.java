@@ -1,12 +1,11 @@
 package dev.alim.habittracker;
 
 
-import dev.alim.habittracker.dto.HabitDto.HabitRequestDto;
-import dev.alim.habittracker.dto.HabitDto.HabitResponseDto;
+import dev.alim.habittracker.dto.habitDto.HabitRequestDto;
+import dev.alim.habittracker.dto.habitDto.HabitResponseDto;
 import dev.alim.habittracker.dto.authDto.LoginRequestDto;
 import dev.alim.habittracker.dto.authDto.LoginResponseDto;
 import dev.alim.habittracker.dto.authDto.RegisterRequestDto;
-import dev.alim.habittracker.entity.Habit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;

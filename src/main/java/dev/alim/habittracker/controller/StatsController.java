@@ -1,8 +1,8 @@
 package dev.alim.habittracker.controller;
 
-import dev.alim.habittracker.dto.StatsDto.DailyStatsResponseDto;
-import dev.alim.habittracker.dto.StatsDto.HabitStatsResponseDto;
-import dev.alim.habittracker.dto.StatsDto.WeekStatsResponseDto;
+import dev.alim.habittracker.dto.statsDto.DailyStatsResponseDto;
+import dev.alim.habittracker.dto.statsDto.HabitStatsResponseDto;
+import dev.alim.habittracker.dto.statsDto.WeekStatsResponseDto;
 import dev.alim.habittracker.security.AppUserDetails;
 import dev.alim.habittracker.service.StatsService;
 import io.swagger.v3.oas.annotations.Operation;

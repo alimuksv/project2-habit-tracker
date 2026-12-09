@@ -1,6 +1,6 @@
 package dev.alim.habittracker.mapper;
 
-import dev.alim.habittracker.dto.HabitDto.HabitResponseDto;
+import dev.alim.habittracker.dto.habitDto.HabitResponseDto;
 import dev.alim.habittracker.entity.Habit;
 import org.springframework.stereotype.Component;
 
